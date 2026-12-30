@@ -1,16 +1,13 @@
-# React + Vite
+# Abu Sufyan Portfolio (Next.js + TypeScript + Express + MongoDB)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Run locally
+1. `cd server && cp .env.example .env` (put your MongoDB Atlas URI), then `npm install && npm run dev`
+2. `cd client && cp .env.example .env.local`, then `npm install && npm run dev`
+3. Put your CV at `client/public/cv.pdf`. Edit project links in `client/app/data.ts`.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Deploy (free)
+1. **MongoDB Atlas**: create a free cluster, add a database user, allow 0.0.0.0/0, copy the connection string.
+2. **GitHub**: push this whole folder as one repo.
+3. **Render** (backend): New Web Service, root dir `server`, build `npm install && npm run build`, start `npm start`. Env: `MONGODB_URI`, `CLIENT_URL` (your Vercel URL, set after step 4).
+4. **Vercel** (frontend): import the repo, root dir `client`, env `NEXT_PUBLIC_API_URL` = your Render URL. Deploy.
+5. Go back to Render and set `CLIENT_URL` to the Vercel URL, then redeploy.
