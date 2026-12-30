@@ -36,6 +36,10 @@ async function notify(name: string, email: string, message: string) {
 
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
 
+// Connect on first use and reuse the connection (works locally and on Vercel).
+let db: Promise<unknown> | null = null;
+const connectDb = () => (db ??= mongoose.connect(process.env.MONGODB_URI as string).catch((e) => { db = null; throw e; }));
+
 app.post("/api/contact", limiter, async (req, res) => {
   const { name, email, message, website } = req.body ?? {};
   if (website) return res.json({ ok: true }); // honeypot: bots fill this
@@ -43,13 +47,16 @@ app.post("/api/contact", limiter, async (req, res) => {
   if (typeof email !== "string" || !emailRe.test(email)) return res.status(400).json({ error: "Please enter a valid email." });
   if (typeof message !== "string" || message.trim().length < 10 || message.length > 2000) return res.status(400).json({ error: "Message must be 10 to 2000 characters." });
   try {
+    await connectDb();
     await Message.create({ name: name.trim(), email: email.trim(), message: message.trim() });
-    void notify(name.trim(), email.trim(), message.trim());
+    await notify(name.trim(), email.trim(), message.trim());
     res.status(201).json({ ok: true });
-  } catch {
+  } catch (e) {
+    console.error(e);
     res.status(500).json({ error: "Could not save your message. Please try again." });
   }
 });
 
 const PORT = Number(process.env.PORT) || 5000;
-mongoose.connect(process.env.MONGODB_URI as string).then(() => app.listen(PORT, () => console.log(`API on ${PORT}`))).catch((e) => { console.error(e); process.exit(1); });
+app.listen(PORT, () => console.log(`API on ${PORT}`));
+connectDb().then(() => console.log("MongoDB connected")).catch(console.error);
